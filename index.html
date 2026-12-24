@@ -742,7 +742,7 @@
       return { name, id };
     }
 
-    function submitResults({ correct, total, pct, passed, perStd }) {
+    function submitResults({ correct, total, pct, passed, perStd, missed = [] }) {
       const statusEl = document.getElementById('netlifySubmitStatus');
       const { name, id } = getStudentInfo();
       const studentName = name || 'Anonymous';
@@ -769,6 +769,16 @@
         'c173': fmtStd('C173'),
         'c31': fmtStd('C31'),
         'order_id': state.orderId || '',
+        'wrong_count': String(missed.length),
+        'wrong_ids': missed.length ? missed.map(q => q.id).join(', ') : 'None (100%)',
+        'wrong_details': missed.length
+          ? missed.map(q => {
+              const chosenIdx = state.answers[q.id];
+              const chosenText = chosenIdx === undefined ? 'Unanswered' : q.opts[chosenIdx];
+              const rightText = q.opts[q.ans];
+              return `[${q.id}] ${q.q} | Student: ${chosenText} | Correct: ${rightText}`;
+            }).join('\n')
+          : 'All questions answered correctly!',
         'submitted_at': new Date().toISOString()
       };
 
@@ -1093,7 +1103,7 @@
       }
       saveLastScore(correct, total, pct, passed);
       loadLastScore();
-      submitResults({ correct, total, pct, passed, perStd });
+      submitResults({ correct, total, pct, passed, perStd, missed });
 
       // Banner styling
       const banner = document.getElementById('resultBanner');
